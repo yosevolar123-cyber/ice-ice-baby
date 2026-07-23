@@ -2121,3 +2121,999 @@
     display: none !important; /* Hide them entirely in admin views for safety */
   }
 }
+
+/* ============================================================
+   Video Background with Parallax Scroll
+   ============================================================ */
+.video-background-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.video-background {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.1s ease-out;
+  will-change: transform;
+}
+
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 13, 25, 0.85) 0%,
+    rgba(7, 13, 25, 0.45) 40%,
+    rgba(7, 13, 25, 0.25) 60%,
+    rgba(7, 13, 25, 0.6) 100%
+  );
+  z-index: 1;
+}
+
+/* Parallax effect for video background */
+.video-background-wrapper[data-parallax="true"] .video-background {
+  transform: translateY(var(--parallax-y, 0));
+}
+
+/* ============================================================
+   Glassmorphism (Glassmorphism) Styles
+   ============================================================ */
+.glass-text {
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--ice-radius-card);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition: 
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.glass-card:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 12px 40px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-4px);
+}
+
+.glass-card:focus-within {
+  outline: 2px solid var(--ice-accent);
+  outline-offset: 2px;
+}
+
+.glass-section {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--ice-radius-card);
+}
+
+.glass-footer {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 13, 25, 0.85) 0%,
+    rgba(7, 13, 25, 0.95) 100%
+  );
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+}
+
+.glass-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 100%
+  );
+}
+
+/* Glass button variant */
+.glass-btn {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.95);
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--ice-radius-btn);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.glass-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  color: white;
+}
+
+.glass-btn:focus-visible {
+  outline: 2px solid var(--ice-accent);
+  outline-offset: 2px;
+}
+
+.glass-btn-primary {
+  background: linear-gradient(135deg, var(--ice-accent), #00c6ff);
+  border: none;
+  color: white;
+}
+
+.glass-btn-primary:hover {
+  background: linear-gradient(135deg, #00c6ff, var(--ice-accent));
+  box-shadow: 0 8px 24px rgba(52, 152, 219, 0.4);
+}
+
+/* Glass input */
+.glass-input {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: var(--ice-radius-btn);
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.glass-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: var(--ice-accent);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+/* ============================================================
+   Landing-specific Video & Glass Styles
+   ============================================================ */
+.landing-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+.hero {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.hero-title-text {
+  text-align: center;
+}
+
+.ice-hero-title {
+  font-family: var(--ice-font-display);
+  font-weight: 700;
+  font-size: var(--ice-hero-title);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, var(--ice-text) 0%, #ffffff 50%, var(--ice-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+.hero-accent-word {
+  background: linear-gradient(135deg, var(--ice-accent), #00e5ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+}
+
+.hero-sub {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 42rem;
+  margin: 0.75rem auto 0;
+  font-weight: 400;
+}
+
+/* Glass cards for hero blocks */
+.hero-block.glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-block.glass-card:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Filmstrip items with glass effect */
+.filmstrip-item.glass-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.filmstrip-item.glass-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Contact section glass footer */
+.contact-section {
+  padding: 4rem 0;
+}
+
+.contact-content {
+  position: relative;
+  z-index: 1;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.contact-item {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.contact-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+}
+
+.contact-icon {
+  filter: drop-shadow(0 4px 12px rgba(0, 229, 255, 0.3));
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .hero-title-row {
+    gap: 1rem;
+  }
+  
+  .ice-hero-title {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+  
+  .hero-sub {
+    font-size: 0.95rem;
+  }
+  
+  .hero-accent-word {
+    display: block;
+  }
+}
+
+/* Hero title gradient animation */
+@keyframes hero-gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Glass eyebrow text */
+.ice-eyebrow.glass-text,
+.glass-text.ice-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  background: linear-gradient(135deg, #00e5ff 0%, #3498db 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Contact section glass footer */
+.glass-footer {
+  position: relative;
+  z-index: 5;
+}
+
+.glass-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.3), transparent);
+}
+
+/* Video background parallax - will be controlled by GSAP */
+.video-background {
+  transition: transform 0.1s linear;
+  will-change: transform;
+}
+
+/* Ensure main content scrolls over fixed video */
+main, .landing-wrapper {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* Scroll indicator with glass */
+.hero-hint.glass-text {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--ice-radius-pill);
+  animation: pulse-soft 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+/* Scrollbar styling for glass sections */
+.glass-section::-webkit-scrollbar,
+.glass-footer::-webkit-scrollbar {
+  width: 6px;
+}
+
+.glass-section::-webkit-scrollbar-track,
+.glass-footer::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.glass-section::-webkit-scrollbar-thumb,
+.glass-footer::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #00e5ff, #3498db);
+  border-radius: 3px;
+}
+
+.glass-section::-webkit-scrollbar-thumb:hover,
+.glass-footer::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #3498db, #00e5ff);
+}
+
+/* ============================================================
+   Video Background with Parallax Scroll
+   ============================================================ */
+.video-background-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.video-background {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  will-change: transform;
+  transform: translateY(0);
+}
+
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.6) 0%,
+    rgba(15, 23, 42, 0.4) 50%,
+    rgba(15, 23, 42, 0.7) 100%
+  );
+  background-image: 
+    radial-gradient(ellipse at 20% 20%, rgba(0, 229, 255, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(52, 152, 219, 0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.landing-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+.hero {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 4rem;
+  padding-bottom: 2rem;
+}
+
+.hero-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Glassmorphism Global Styles
+   ============================================================ */
+.glass-text {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(200, 240, 255, 0.9) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--ice-radius-card);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: 
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease,
+    background 0.4s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 
+    0 16px 48px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 0 24px rgba(0, 229, 255, 0.12);
+}
+
+.glass-section {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--ice-radius-card);
+}
+
+.glass-btn {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--ice-text);
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--ice-radius-btn);
+  font-weight: 500;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-btn:hover {
+  background: rgba(0, 229, 255, 0.15);
+  border-color: rgba(0, 229, 255, 0.4);
+  color: #00e5ff;
+  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.2);
+}
+
+.glass-btn:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 2px;
+}
+
+.glass-footer {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 3rem 0;
+  margin-top: auto;
+}
+
+.glass-footer .contact-item {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--ice-radius-card);
+  padding: 1.5rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-footer .contact-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(0, 229, 255, 0.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.glass-btn-link {
+  background: transparent;
+  color: var(--ice-accent);
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--ice-radius-btn);
+  transition: all 0.2s ease;
+}
+
+.glass-btn-link:hover {
+  background: rgba(0, 229, 255, 0.1);
+  border-color: rgba(0, 229, 255, 0.3);
+  color: #00e5ff;
+}
+
+/* Hero title with glass gradient */
+.hero-title-text .ice-hero-title {
+  background: linear-gradient(135deg, #ffffff 0%, #c8f0ff 50%, #ffffff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: gradient-shift 4s ease-in-out infinite;
+}
+
+.hero-accent-word {
+  background: linear-gradient(135deg, #00e5ff 0%, #3498db 50%, #00e5ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: gradient-shift 4s ease-in-out infinite reverse;
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Glass eyebrow text */
+.ice-eyebrow.glass-text,
+.glass-text.ice-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  background: linear-gradient(135deg, #00e5ff 0%, #3498db 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Contact section glass footer */
+.glass-footer {
+  position: relative;
+  z-index: 5;
+}
+
+.glass-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.3), transparent);
+}
+
+/* Video background parallax - will be controlled by GSAP */
+.video-background {
+  transition: transform 0.1s linear;
+  will-change: transform;
+}
+
+/* Ensure main content scrolls over fixed video */
+main, .landing-wrapper {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* Scroll indicator with glass */
+.hero-hint.glass-text {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--ice-radius-pill);
+  animation: pulse-soft 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+/* Scrollbar styling for glass sections */
+.glass-section::-webkit-scrollbar,
+.glass-footer::-webkit-scrollbar {
+  width: 6px;
+}
+
+.glass-section::-webkit-scrollbar-track,
+.glass-footer::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.glass-section::-webkit-scrollbar-thumb,
+.glass-footer::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #00e5ff, #3498db);
+  border-radius: 3px;
+}
+
+.glass-section::-webkit-scrollbar-thumb:hover,
+.glass-footer::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #3498db, #00e5ff);
+}
+
+/* ============================================================
+   YouTube Background Full-Screen con Parallax
+   ============================================================ */
+.yt-bg-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.yt-bg-iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Empieza centrado; el parallax JS modifica el translate Y */
+  transform: translate3d(-50%, -50%, 0) scale(1.15);
+  /* Mínimo 16:9 que cubra el viewport completo */
+  width: max(100vw, calc(100vh * 16 / 9));
+  height: max(100vh, calc(100vw * 9 / 16));
+  border: none;
+  pointer-events: none;
+}
+
+/* Overlay de hielo sobre el video — da el tono glaciar sin tapar el video */
+.yt-bg-ice-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(7, 25, 50, 0.55) 0%,
+    rgba(15, 40, 80, 0.45) 40%,
+    rgba(7, 20, 45, 0.60) 100%
+  );
+  pointer-events: none;
+}
+
+/* ============================================================
+   Glassmorphism Global — Títulos, Subtítulos, Cards y Secciones
+   ============================================================ */
+
+/* Clase utilitaria de cristal para cualquier elemento */
+.glass-card {
+  background: rgba(255, 255, 255, 0.10) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 0 1px rgba(0, 229, 255, 0.08) !important;
+  border-radius: var(--ice-radius-card) !important;
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease !important;
+  color: #ffffff !important;
+}
+
+.glass-card h3, .glass-card h2, .glass-card p {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.glass-card:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(0, 229, 255, 0.35) !important;
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 0 20px rgba(0, 229, 255, 0.12) !important;
+}
+
+/* Hero con texto sobre video — asegurar legibilidad */
+.hero {
+  color: #ffffff !important;
+}
+
+.hero .ice-eyebrow {
+  color: rgba(0, 229, 255, 0.9) !important;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+}
+
+.hero .ice-hero-title {
+  color: #ffffff !important;
+  text-shadow:
+    0 2px 20px rgba(0, 0, 0, 0.5),
+    0 0 60px rgba(0, 229, 255, 0.2);
+}
+
+.hero .hero-accent-word {
+  background: linear-gradient(135deg, #00e5ff 0%, #3498db 50%, #87ceeb 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.5));
+}
+
+.hero .hero-sub {
+  color: rgba(255, 255, 255, 0.75) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+
+.hero .hero-hint .ice-eyebrow {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Secciones de contenido sobre video — glass panel */
+.landing-section {
+  position: relative;
+  z-index: 2;
+  background: rgba(7, 20, 50, 0.45) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.landing-section .ice-eyebrow {
+  color: rgba(0, 229, 255, 0.85) !important;
+}
+
+.landing-section .ice-section-title,
+.landing-section h2 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.landing-section p {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.landing-section .text-ice-accent {
+  color: #00e5ff !important;
+}
+
+/* ============================================================
+   Header — Glassmorphism sobre video
+   ============================================================ */
+.ice-header {
+  background: rgba(7, 20, 50, 0.6) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+.ice-logo-text,
+.ice-logo-text strong {
+  color: #ffffff !important;
+}
+
+.ice-pill-nav a {
+  color: rgba(255, 255, 255, 0.8) !important;
+  transition: color 0.2s ease;
+}
+
+.ice-pill-nav a:hover,
+.ice-pill-nav a.active {
+  color: #00e5ff !important;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+}
+
+.ice-icon-btn {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.ice-icon-btn:hover {
+  color: #00e5ff !important;
+  background: rgba(0, 229, 255, 0.1) !important;
+}
+
+/* ============================================================
+   Footer Glassmorfístico Transparente
+   ============================================================ */
+.glass-footer,
+.ice-footer {
+  background: rgba(7, 20, 50, 0.65) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  border-top: 1px solid rgba(0, 229, 255, 0.2) !important;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.35) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  margin-top: 0 !important;
+}
+
+.ice-footer-title,
+.ice-footer-title strong {
+  color: #ffffff !important;
+}
+
+.ice-footer-h {
+  color: #00e5ff !important;
+  letter-spacing: 0.08em;
+  font-family: var(--ice-font-display) !important;
+  font-size: 0.78rem !important;
+  text-transform: uppercase !important;
+}
+
+.ice-footer-cols a {
+  color: rgba(255, 255, 255, 0.65) !important;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.ice-footer-cols a:hover {
+  color: #00e5ff !important;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+}
+
+.ice-footer-sub {
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+.ice-footer-bottom {
+  background: rgba(0, 0, 0, 0.25);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.5);
+  padding: 1rem 0;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* Sección de contacto en el footer — cristal brillante */
+.footer-contact-glass {
+  background: rgba(0, 229, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: var(--ice-radius-card);
+  padding: 2rem 2.5rem;
+  text-align: center;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.footer-contact-title {
+  font-family: var(--ice-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff !important;
+  margin: 0 0 0.5rem;
+  text-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+}
+
+.footer-contact-sub {
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-size: 0.9rem;
+  margin: 0 0 1.5rem;
+  max-width: 36ch;
+  margin-inline: auto;
+}
+
+.footer-contact-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.footer-contact-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--ice-radius-btn);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  font-family: var(--ice-font);
+}
+
+.footer-btn-wa {
+  background: rgba(37, 211, 102, 0.85);
+  color: #ffffff !important;
+  border: 1px solid rgba(37, 211, 102, 0.5);
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.3);
+}
+.footer-btn-wa:hover {
+  background: rgba(37, 211, 102, 1);
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.5);
+  transform: translateY(-2px);
+}
+
+.footer-btn-catalog {
+  background: rgba(0, 229, 255, 0.12);
+  color: #00e5ff !important;
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 229, 255, 0.15);
+}
+.footer-btn-catalog:hover {
+  background: rgba(0, 229, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   Layout: La landing-wrapper ocupa todo y permite que el video
+   se vea a través de todas las secciones
+   ============================================================ */
+.landing-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+/* Desactivar fondos previos del sistema en la landing para que se vea el video */
+app-landing ~ .ice-bg-base,
+app-landing ~ .ice-bg-texture {
+  opacity: 0;
+}
+
+/* Body transparente en la landing para revelar el video */
+.ice-shell-main {
+  background: transparent !important;
+}
+
+/* Reduce motion: eliminar fondo y dejar solo glassmorphism sin video */
+@media (prefers-reduced-motion: reduce) {
+  .yt-bg-iframe {
+    display: none !important;
+  }
+  .yt-bg-wrapper {
+    background: linear-gradient(135deg, #0a1628 0%, #0d2040 50%, #0a1628 100%) !important;
+  }
+}
+

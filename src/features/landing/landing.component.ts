@@ -19,13 +19,9 @@ interface Bloque extends HeroCategoria {
 }
 
 /**
- * Landing con hero y carrusel de categorías interactivo unificado.
- * Las 5 tarjetas se muestran apiladas/superpuestas en el centro del hero y se
- * despliegan gradualmente en abanico curvo a medida que el usuario scrollea
- * (animación scroll-linked tipo Ponder.ai) O por proximidad del cursor del mouse.
- *
- * Una vez desplegadas, rotan de forma automática e interactiva sobre un eje
- * elíptico en 3D. Admite pre-JS fallback y desactivación total por accesibilidad.
+ * Landing con video de YouTube como fondo full-screen con parallax al scroll.
+ * El carrusel de categorías se despliega en abanico interactivo desde un mazo
+ * plegado, combinando scroll (ScrollTrigger) + proximidad del cursor del mouse.
  */
 @Component({
   selector: 'app-landing',
@@ -33,19 +29,28 @@ interface Bloque extends HeroCategoria {
   imports: [CrackedIceDivider, IceCubeDeco],
   template: `
     <main class="landing-wrapper">
-      <!-- HERO -->
-      <section class="hero" #hero aria-label="Categorías en destaque">
-        <div class="hero-fondo" aria-hidden="true">
-          <app-cracked-ice></app-cracked-ice>
-          
-          <!-- Capas concretas de niebla flotante horizontal -->
-          <div class="glacier-fog-layer"></div>
-          <div class="glacier-fog-layer glacier-fog-layer-reverse"></div>
-          
-          <!-- Efectos de profundidad del sistema de fondo -->
-          <div class="hero-aurora-glow"></div>
-        </div>
 
+      <!-- =====================================================
+           FONDO: Video de YouTube full-screen con parallax
+           ===================================================== -->
+      <div class="yt-bg-wrapper" aria-hidden="true">
+        <iframe
+          class="yt-bg-iframe"
+          #ytIframe
+          [src]="ytBgUrl()"
+          frameborder="0"
+          allow="autoplay; encrypted-media"
+          allowfullscreen
+          title="Fondo visual de Ice Ice Baby Computer"
+        ></iframe>
+        <!-- Capa de hielo encima del video para enfriar el tono -->
+        <div class="yt-bg-ice-overlay"></div>
+      </div>
+
+      <!-- =====================================================
+           HERO
+           ===================================================== -->
+      <section class="hero" #hero aria-label="Categorías en destaque">
         <div class="hero-eyebrow-row">
           <p class="ice-eyebrow">Catálogo</p>
 
@@ -56,8 +61,8 @@ interface Bloque extends HeroCategoria {
                 Ice Ice Baby <span class="hero-accent-word">Computer</span>
               </h1>
               <p class="hero-sub">
-                Componentes y periféricos para armar tu setup. Acerca tu cursor
-                o arrastra para desplegar las categorías.
+                Componentes y periféricos para armar tu setup.
+                Scrollea o acercá el mouse para desplegar las categorías.
               </p>
             </div>
             <app-ice-cube></app-ice-cube>
@@ -81,7 +86,7 @@ interface Bloque extends HeroCategoria {
           @for (b of bloques(); track b.id; let idx = $index) {
             <button
               type="button"
-              class="hero-block"
+              class="hero-block glass-card"
               [attr.data-id]="b.id"
               (click)="onBlock($event, b)"
               (mouseenter)="onCardMouseEnter(idx)"
@@ -100,19 +105,18 @@ interface Bloque extends HeroCategoria {
           }
         </div>
 
-        <!-- Línea divisoria y reflejo especular en el horizonte del carrusel -->
+        <!-- Reflejo de lago congelado bajo el carrusel -->
         <div class="carousel-horizon-reflection"></div>
 
         <div class="hero-hint" [class.hidden]="proximity() > 0.5">
-          <span class="ice-eyebrow">Scrollea o acerca el mouse para desplegar</span>
+          <span class="ice-eyebrow">↓ Scrollea o acercá el mouse para desplegar</span>
         </div>
       </section>
 
-      <!-- Sección "Qué ofrecemos" -->
-      <section class="ice-container py-24 position-relative">
-        <!-- Viñeta fría de la sección -->
-        <div class="cold-vignette"></div>
-        
+      <!-- =====================================================
+           SECCIÓN "Qué ofrecemos"
+           ===================================================== -->
+      <section class="ice-container py-24 landing-section">
         <div class="ofrecemos-grid">
           <div>
             <p class="ice-eyebrow">Qué ofrecemos</p>
@@ -126,19 +130,19 @@ interface Bloque extends HeroCategoria {
             </p>
           </div>
           <div class="ofrecemos-cards">
-            <div class="ice-card p-6">
+            <div class="glass-card p-6">
               <h3 class="font-semibold mb-1">Garantía real</h3>
               <p class="text-sm text-ice-ink-muted">
                 Cambio o reemplazo dentro del período de garantía de cada marca.
               </p>
             </div>
-            <div class="ice-card p-6">
+            <div class="glass-card p-6">
               <h3 class="font-semibold mb-1">Armado a medida</h3>
               <p class="text-sm text-ice-ink-muted">
                 Asesoramiento para que tu PC rinda para lo que necesitás.
               </p>
             </div>
-            <div class="ice-card p-6">
+            <div class="glass-card p-6">
               <h3 class="font-semibold mb-1">Soporte postventa</h3>
               <p class="text-sm text-ice-ink-muted">
                 Atención por WhatsApp y seguimiento de cada compra.
@@ -155,6 +159,7 @@ export class Landing implements AfterViewInit, OnDestroy {
   private router = inject(Router);
 
   @ViewChild('stage', { static: false }) stageRef!: ElementRef<HTMLElement>;
+  @ViewChild('ytIframe', { static: false }) ytIframeRef!: ElementRef<HTMLIFrameElement>;
 
   protected readonly bloques = signal<Bloque[]>(
     HERO_CATEGORIAS.map((c) => ({
@@ -167,17 +172,22 @@ export class Landing implements AfterViewInit, OnDestroy {
   protected readonly aligned = signal(false);
   protected readonly reducedMotion = signal(false);
 
+  // URL segura del video de fondo de YouTube
+  protected readonly ytBgUrl = signal<SafeResourceUrl>(
+    this.sanitizer.bypassSecurityTrustResourceUrl(
+      'https://www.youtube.com/embed/lELgS1SuW5c?autoplay=1&mute=1&loop=1&playlist=lELgS1SuW5c&controls=0&disablekb=1&iv_load_policy=3&modestbranding=1&rel=0&showinfo=0&start=0'
+    )
+  );
+
   private mouseMoveHandler?: (e: MouseEvent) => void;
+  private scrollHandler?: () => void;
   private rafId = 0;
   private running = false;
 
-  // Lógica de animación y progreso compartido
-  private scrollProgress = signal(0);
+  private scrollProgress = 0;
   private targetProximity = 0;
   private smoothProximity = 0;
   private autoRotationAngle = 0;
-
-  // Estados de interacción
   private hoveredCardIndex: number | null = null;
   private isHovered = false;
   private isDragging = false;
@@ -185,16 +195,6 @@ export class Landing implements AfterViewInit, OnDestroy {
   private dragStartAngle = 0;
   private resumeTimeout: any = null;
   private scrollTriggerInstance: any = null;
-  private gsap: any = null;
-
-  // Coordenadas de dispersión iniciales sobre el layout flex
-  private readonly scatters = [
-    { x: -140, y: -45, rot: -10, scale: 0.95 },
-    { x: -50, y: 35, rot: 7, scale: 1.02 },
-    { x: 0, y: -65, rot: -5, scale: 0.98 },
-    { x: 50, y: 55, rot: 9, scale: 1.05 },
-    { x: 140, y: -35, rot: -8, scale: 0.92 }
-  ];
 
   private ytUrl(id: string): SafeResourceUrl {
     const embed = `https://www.youtube.com/embed/${id}?controls=0&modestbranding=1&rel=0&showinfo=0&mute=1&autoplay=1&loop=1&playlist=${id}`;
@@ -204,9 +204,22 @@ export class Landing implements AfterViewInit, OnDestroy {
   async ngAfterViewInit(): Promise<void> {
     if (typeof window === 'undefined') return;
 
-    // Verificar si prefiere movimiento reducido
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.reducedMotion.set(prefersReduced);
+
+    // Parallax del fondo con scroll
+    this.scrollHandler = () => {
+      const scrollY = window.scrollY;
+      document.documentElement.style.setProperty('--scroll-y', `${scrollY}px`);
+
+      // Mover el iframe de fondo hacia arriba con el scroll (parallax 0.4x)
+      const iframe = this.ytIframeRef?.nativeElement;
+      if (iframe) {
+        iframe.style.transform = `translate3d(-50%, calc(-50% + ${scrollY * 0.4}px), 0) scale(1.15)`;
+      }
+    };
+    window.addEventListener('scroll', this.scrollHandler, { passive: true });
+    this.scrollHandler();
 
     if (prefersReduced) {
       this.proximity.set(1);
@@ -217,49 +230,37 @@ export class Landing implements AfterViewInit, OnDestroy {
     const stageEl = this.stageRef?.nativeElement;
     if (!stageEl) return;
 
-    // Carga de GSAP ScrollTrigger para vincular animación al scroll (scrub)
+    // GSAP ScrollTrigger para vincular carrusel al scroll
     const { gsap } = await import('gsap');
     const { ScrollTrigger } = await import('gsap/ScrollTrigger');
     gsap.registerPlugin(ScrollTrigger);
-    this.gsap = gsap;
 
-    // Crear ScrollTrigger que pinnea el hero y actualiza scrollProgress
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: '+=100%',
-        scrub: 1,
-        pin: true,
-        anticipatePin: 1,
-        onUpdate: (self: any) => {
-          this.scrollProgress.set(self.progress);
-        }
-      }
+    ScrollTrigger.create({
+      trigger: '.hero',
+      start: 'top top',
+      end: '+=80%',
+      scrub: 1,
+      pin: true,
+      anticipatePin: 1,
+      onUpdate: (self: any) => {
+        this.scrollProgress = self.progress;
+      },
     });
 
-    this.scrollTriggerInstance = tl.scrollTrigger;
-
-    // Listener de proximidad del cursor
+    // Proximidad del cursor
     this.mouseMoveHandler = (e: MouseEvent) => {
       if (this.isDragging) return;
-
       const rect = stageEl.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
       const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
-
-      // Despliegue gradual a menos de 450px
-      if (distance < 450) {
-        this.targetProximity = Math.max(0, Math.min(1, (450 - distance) / 300));
-      } else {
-        this.targetProximity = 0;
-      }
+      this.targetProximity = distance < 450
+        ? Math.max(0, Math.min(1, (450 - distance) / 300))
+        : 0;
     };
 
     window.addEventListener('mousemove', this.mouseMoveHandler);
 
-    // Iniciar loop de renderizado
     this.running = true;
     this.loop();
   }
@@ -267,77 +268,54 @@ export class Landing implements AfterViewInit, OnDestroy {
   private loop = () => {
     if (!this.running) return;
 
-    // Rotación automática cuando no se hace hover ni arrastre
     if (!this.isHovered && !this.isDragging) {
       this.autoRotationAngle += 0.15;
     }
 
-    // El progreso unificado es el máximo entre el progreso del scroll y la proximidad del mouse
-    const unfoldProgress = Math.max(this.scrollProgress(), this.targetProximity);
-
-    // Suavizado del despliegue
+    const unfoldProgress = Math.max(this.scrollProgress, this.targetProximity);
     this.smoothProximity += (unfoldProgress - this.smoothProximity) * 0.08;
     this.proximity.set(this.smoothProximity);
-
-    // Determinar si está completamente alineado/desplegado
     this.aligned.set(this.smoothProximity >= 0.92);
 
-    // Congelar rotación cuando el mazo está completamente cerrado
     if (this.smoothProximity < 0.03) {
       this.autoRotationAngle += (0 - this.autoRotationAngle) * 0.1;
     }
 
     this.updateCardTransforms();
-
     this.rafId = requestAnimationFrame(this.loop);
   };
 
   private updateCardTransforms() {
     const stageEl = this.stageRef?.nativeElement;
-    if (!stageEl) return;
+    if (!stageEl || this.reducedMotion()) return;
     const els = stageEl.querySelectorAll<HTMLElement>('.hero-block');
     if (!els.length) return;
 
-    if (this.reducedMotion()) return;
-
-    // Radios de la elipse 3D según la proximidad suavizada
     const rx = 350 * this.smoothProximity;
     const ry = 60 * this.smoothProximity;
-
-    // Espaciado angular de las cartas: 5° (plegado) a 72° (desplegado)
     const spacing = 5 + (72 - 5) * this.smoothProximity;
 
     els.forEach((el, i) => {
       const relAngle = (i - 2) * spacing;
       const angleDegrees = relAngle + this.autoRotationAngle;
       const angleRadians = (angleDegrees * Math.PI) / 180;
-
-      // Coordenadas elípticas
       const x = rx * Math.sin(angleRadians);
       const y = ry * Math.cos(angleRadians);
-
-      // Profundidad z-index y escala en base al coseno de su órbita
       const cosVal = Math.cos(angleRadians);
       const depth = (cosVal + 1) / 2;
-
-      // Modificadores por foco/hover
-      const isHovered = this.hoveredCardIndex === i;
-      const hoverScale = isHovered ? 1.15 : 1.0;
-      const hoverTranslateY = isHovered ? -16 : 0;
-      const hoverZIndex = isHovered ? 100 : 0;
-
+      const isHov = this.hoveredCardIndex === i;
+      const hoverScale = isHov ? 1.15 : 1.0;
+      const hoverTranslateY = isHov ? -16 : 0;
       const scale = (0.75 + 0.25 * depth) * hoverScale;
-      const zIndex = hoverZIndex || Math.round(2 + 8 * depth);
+      const zIndex = isHov ? 100 : Math.round(2 + 8 * depth);
       const brightness = 0.65 + 0.35 * depth;
-
-      // Rotación individual en abanico
       const selfRot = relAngle * 0.35 * (1 - this.smoothProximity * 0.4);
 
       el.style.transform = `translate3d(${x}px, ${y + hoverTranslateY}px, 0) rotate(${selfRot}deg) scale(${scale})`;
       el.style.zIndex = `${zIndex}`;
       el.style.filter = `brightness(${brightness})`;
 
-      if (isHovered) {
+      if (isHov) {
         el.style.borderColor = '#00e5ff';
         el.style.boxShadow = '0 15px 35px rgba(0, 229, 255, 0.4), 0 0 15px rgba(0, 229, 255, 0.25)';
       } else {
@@ -350,16 +328,10 @@ export class Landing implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.running = false;
     cancelAnimationFrame(this.rafId);
-
-    if (this.scrollTriggerInstance) {
-      this.scrollTriggerInstance.kill(true);
-    }
-    if (this.gsap?.ScrollTrigger) {
-      this.gsap.ScrollTrigger.getAll().forEach((s: any) => s.kill());
-    }
-
-    if (this.mouseMoveHandler && typeof window !== 'undefined') {
-      window.removeEventListener('mousemove', this.mouseMoveHandler);
+    if (this.scrollTriggerInstance) this.scrollTriggerInstance.kill(true);
+    if (typeof window !== 'undefined') {
+      if (this.mouseMoveHandler) window.removeEventListener('mousemove', this.mouseMoveHandler);
+      if (this.scrollHandler) window.removeEventListener('scroll', this.scrollHandler);
     }
     if (this.resumeTimeout) clearTimeout(this.resumeTimeout);
   }
@@ -374,51 +346,29 @@ export class Landing implements AfterViewInit, OnDestroy {
     this.isHovered = false;
   }
 
-  // Interacción de arrastre/swipe manual
   protected onDragStart(e: MouseEvent | TouchEvent) {
     this.isDragging = true;
     this.dragStartX = 'touches' in e ? e.touches[0].clientX : e.clientX;
     this.dragStartAngle = this.autoRotationAngle;
-
-    // En móviles / tablets, el toque abre automáticamente la baraja
-    if ('touches' in e) {
-      this.targetProximity = 1;
-    }
-
+    if ('touches' in e) this.targetProximity = 1;
     if (this.resumeTimeout) clearTimeout(this.resumeTimeout);
   }
 
   protected onDragMove(e: MouseEvent | TouchEvent) {
     if (!this.isDragging) return;
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const deltaX = clientX - this.dragStartX;
-    
-    // Mapeo de pixeles a grados de rotación
-    this.autoRotationAngle = this.dragStartAngle + deltaX * 0.35;
+    this.autoRotationAngle = this.dragStartAngle + (clientX - this.dragStartX) * 0.35;
   }
 
   protected onDragEnd() {
     if (!this.isDragging) return;
     this.isDragging = false;
-    
-    // Retoma el giro automático después de 3 segundos de inactividad
-    this.resumeTimeout = setTimeout(() => {
-      this.isHovered = false;
-    }, 3000);
-  }
-
-  protected onStageClick() {
-    if (this.proximity() < 0.5) {
-      this.targetProximity = 1;
-    }
+    this.resumeTimeout = setTimeout(() => { this.isHovered = false; }, 3000);
   }
 
   protected onBlock(e: MouseEvent, b: Bloque) {
     e.stopPropagation();
-    if (this.proximity() < 0.5) {
-      this.targetProximity = 1;
-      return;
-    }
+    if (this.proximity() < 0.5) { this.targetProximity = 1; return; }
     this.goCategoria(e, b);
   }
 
