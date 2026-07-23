@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Producto } from '../../core/models';
 import { ProductoService } from '../../core/services/producto.service';
 import { CartService } from '../../core/services/cart.service';
+import { FlyToCartService } from '../../core/services/fly-to-cart.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Button } from '../../shared/components/button/button.component';
 import { Badge } from '../../shared/components/badge/badge.component';
@@ -76,7 +77,7 @@ import { PrecioPipe } from '../../shared/pipes/precio.pipe';
             </div>
 
             <div class="producto-detalle-actions">
-              <button appButton size="lg" (click)="addToCart()" [disabled]="(producto()!.stock ?? 0) === 0">
+              <button appButton size="lg" (click)="addToCart($event)" [disabled]="(producto()!.stock ?? 0) === 0">
                 Agregar al carrito
               </button>
               <a routerLink="/carrito" appButton variant="ghost" size="lg">Ver carrito</a>
@@ -103,6 +104,7 @@ export class ProductoDetalle {
   private productoService = inject(ProductoService);
   private cart = inject(CartService);
   private toast = inject(ToastService);
+  private flyToCart = inject(FlyToCartService);
 
   protected readonly loading = signal(true);
   protected readonly producto = signal<Producto | null>(null);
@@ -128,11 +130,15 @@ export class ProductoDetalle {
     });
   }
 
-  protected addToCart() {
+  protected addToCart(e?: MouseEvent) {
     const p = this.producto();
     if (!p) return;
-    this.cart.add(p, 1);
-    this.toast.success(`"${p.nombre}" agregado al carrito.`);
+    if (e) {
+      this.flyToCart.animarYAgregar(e, p);
+    } else {
+      this.cart.add(p, 1);
+      this.toast.success(`"${p.nombre}" agregado al carrito.`);
+    }
   }
 
   private buildFicha(p: Producto) {

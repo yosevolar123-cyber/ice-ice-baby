@@ -1155,32 +1155,111 @@
     gap: 0.75rem;
   }
 
-  /* ============================================================
-     Product card (catálogo grid)
-     ============================================================ */
+  /* Keyframes de dock flotante suave continuo */
+  @keyframes dock-float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-7px);
+    }
+  }
+
+  /* Keyframe de rebote del carrito al recibir ítem volador */
+  @keyframes ice-cart-bounce-anim {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.35) rotate(-10deg); color: var(--ice-accent); }
+    60% { transform: scale(0.9) rotate(5deg); }
+    100% { transform: scale(1); }
+  }
+
+  .ice-cart-bounce {
+    animation: ice-cart-bounce-anim 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  }
+
   .app-producto-card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     height: 100%;
-    background: var(--ice-card);
-    border: 1px solid var(--ice-border);
-    border-radius: var(--ice-radius-card);
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: var(--ice-radius-card);
     overflow: hidden;
     box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
     color: var(--ice-text);
     text-decoration: none;
+    position: relative;
+    /* Animación continua de dock flotante */
+    animation: dock-float 4.2s ease-in-out infinite;
     transition:
-      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.4s ease,
-      border-color 0.4s ease;
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s ease,
+      border-color 0.35s ease,
+      background-color 0.35s ease;
   }
+
+  .app-producto-card-link {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Interacción Hover: Tinte azul de marca completo (#3498DB / --ice-accent) */
   .app-producto-card:hover {
-    transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 20px 40px rgba(52, 152, 219, 0.2), 0 0 15px rgba(52, 152, 219, 0.1);
-    border-color: rgba(52, 152, 219, 0.5);
+    animation-play-state: paused;
+    transform: translateY(-9px) scale(1.02);
+    background-color: rgba(52, 152, 219, 0.12) !important;
+    border-color: var(--ice-accent) !important;
+    box-shadow: 0 20px 40px rgba(52, 152, 219, 0.22), 0 0 18px rgba(52, 152, 219, 0.15) !important;
+  }
+
+  .app-producto-card:hover .app-producto-card-img {
+    background-color: rgba(52, 152, 219, 0.18);
+  }
+
+  .app-producto-card:hover .app-producto-card-pic {
+    transform: scale(1.06);
+    filter: brightness(1.04);
+  }
+
+  /* Botón de agregar al carrito dentro de la tarjeta */
+  .ice-btn-add-cart {
+    width: 100%;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--ice-radius-btn);
+    background: linear-gradient(135deg, var(--ice-accent) 0%, #2980b9 100%);
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .ice-btn-add-cart:hover {
+    background: linear-gradient(135deg, #2980b9 0%, #1c5980 100%);
+    box-shadow: 0 6px 16px rgba(52, 152, 219, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .ice-btn-add-cart:active {
+    transform: scale(0.97);
+  }
+
+  /* Respetar prefers-reduced-motion desactivando la flotación continua */
+  @media (prefers-reduced-motion: reduce) {
+    .app-producto-card {
+      animation: none !important;
+    }
   }
 
   /* Premium Inputs and focus glow */

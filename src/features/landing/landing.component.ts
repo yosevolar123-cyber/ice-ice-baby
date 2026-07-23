@@ -368,7 +368,7 @@ export class Landing implements AfterViewInit, OnDestroy {
 
   protected onBlock(e: MouseEvent, b: Bloque) {
     e.stopPropagation();
-    if (this.proximity() < 0.5) { this.targetProximity = 1; return; }
+    e.preventDefault();
     this.goCategoria(e, b);
   }
 

@@ -14,7 +14,7 @@ export interface Proveedor {
   direccion?: string;
 }
 
-export type FichaTecnica = Record<string, string | number | boolean | null>;
+export type FichaTecnica = Record<string, string | number | boolean | null | undefined>;
 
 export interface Producto {
   id: number;

@@ -15,6 +15,8 @@ import { Modal } from '../../../shared/components/modal/modal.component';
 import { PrecioPipe } from '../../../shared/pipes/precio.pipe';
 import { CampoFicha, fichaDeCategoria } from './ficha-tecnica.map';
 
+import { IMAGENES_SIN_ASIGNAR, PRODUCTOS_PENDIENTES } from '../../../core/data/inventory-data.const';
+
 type Modo = 'alta' | 'edicion';
 
 interface FilaProducto {
@@ -47,6 +49,39 @@ interface FilaProducto {
         descripcion="Alta y edición de productos con ficha técnica dinámica por categoría."
         nuevoLabel="+ Crear producto"
         (nuevo)="abrirAlta()" />
+
+      <div class="reportes-inventario grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+        <div class="ice-card p-4 rounded-xl border border-ice-border bg-ice-card">
+          <h3 class="text-base font-bold text-ice-text flex items-center gap-2">
+            <span>🖼️</span> Imágenes sin asignar ({{ imagenesSinAsignar.length }})
+          </h3>
+          <p class="text-xs text-ice-ink-muted mt-1">
+            Archivos de imagen que no se pudieron asociar con certeza a ningún producto de los archivos de texto:
+          </p>
+          <ul class="mt-2 text-xs space-y-1 font-mono text-ice-accent">
+            @for (img of imagenesSinAsignar; track img) {
+              <li class="bg-ice-base p-1.5 rounded border border-ice-border/50">{{ img }}</li>
+            }
+          </ul>
+        </div>
+
+        <div class="ice-card p-4 rounded-xl border border-ice-border bg-ice-card">
+          <h3 class="text-base font-bold text-ice-text flex items-center gap-2">
+            <span>⚠️</span> Productos pendientes de revisión ({{ productosPendientes.length }})
+          </h3>
+          <p class="text-xs text-ice-ink-muted mt-1">
+            Productos con datos incompletos o pendientes de vincular según las reglas de validación:
+          </p>
+          <ul class="mt-2 text-xs space-y-2">
+            @for (p of productosPendientes; track p.nombre) {
+              <li class="bg-ice-base p-2 rounded border border-amber-200 text-amber-800">
+                <strong>{{ p.nombre }}</strong> ({{ p.categoria }})
+                <p class="text-[11px] text-amber-700 mt-0.5">{{ p.motivo }}</p>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
 
       @if (loading()) {
         <app-loader [overlay]="false" label="Cargando productos..."></app-loader>
@@ -232,6 +267,8 @@ interface FilaProducto {
   `,
 })
 export class Productos {
+  protected readonly imagenesSinAsignar = IMAGENES_SIN_ASIGNAR;
+  protected readonly productosPendientes = PRODUCTOS_PENDIENTES;
   private fb = inject(FormBuilder);
   private service = inject(ProductoService);
   private categoriaService = inject(CategoriaService);

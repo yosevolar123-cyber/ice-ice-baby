@@ -77,7 +77,40 @@ import { PrecioPipe } from '../../shared/pipes/precio.pipe';
             <div class="carrito-summary-row">
               <span>Cantidad de items</span><span>{{ cart.count() }}</span>
             </div>
-            <div class="carrito-summary-row carrito-summary-total">
+
+            <!-- Calculadora de Consumo Eléctrico -->
+            <div class="carrito-summary-row border-t border-b border-ice-border/60 py-2.5 my-2">
+              <div class="flex items-center gap-1.5 font-medium text-sm text-ice-text">
+                <span>⚡ Consumo estimado del sistema:</span>
+              </div>
+              <span class="font-bold text-ice-accent text-base">~{{ cart.consumoEstimadoWatts() }} W</span>
+            </div>
+
+            <!-- Advertencia si la fuente de alimentación elegida no alcanza -->
+            @if (cart.fuenteInsuficiente()) {
+              <div class="ice-alert-psu p-3.5 my-3 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-900 shadow-sm animate-pulse">
+                <div class="flex items-start gap-2">
+                  <span class="text-xl leading-none">⚠️</span>
+                  <div>
+                    <h4 class="font-bold text-xs uppercase tracking-wider text-amber-900">¡Fuente de Alimentación Insuficiente!</h4>
+                    <p class="text-xs mt-1 text-amber-800 leading-snug">
+                      La fuente elegida (<strong>{{ cart.fuenteEnCarrito()?.potenciaWatts }} W</strong>) no alcanza para cubrir el consumo estimado de los componentes seleccionados (<strong>~{{ cart.consumoEstimadoWatts() }} W</strong>).
+                    </p>
+
+                    <p class="text-[11px] font-semibold mt-1.5 text-amber-950">
+                      💡 Sugerencia: Seleccioná una fuente de al menos <strong>{{ Math.ceil(cart.consumoEstimadoWatts() * 1.25) }} W</strong> para garantizar la estabilidad de tu PC.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            } @else if (cart.fuenteEnCarrito()) {
+              <div class="p-2.5 my-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+                <span>✅</span>
+                <span>Fuente elegida (<strong>{{ cart.fuenteEnCarrito()?.potenciaWatts }} W</strong>) adecuada para el consumo.</span>
+              </div>
+            }
+
+            <div class="carrito-summary-row carrito-summary-total mt-2">
               <span>Total</span><span>{{ cart.total() | precio }}</span>
             </div>
 
@@ -101,6 +134,7 @@ import { PrecioPipe } from '../../shared/pipes/precio.pipe';
 })
 export class Carrito {
   protected readonly cart = inject(CartService);
+  protected readonly Math = Math;
   private toast = inject(ToastService);
 
   protected inc(id: number) {
